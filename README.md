@@ -2,7 +2,7 @@
 
 **SCAR (Sistema de Catálogo y Administración de Refacciones)** is a web-based application developed to manage spare parts, sales operations, inventory, users, and employee attendance in an automotive spare parts business.
 
-The system was independently developed to support business operations through an organized digital platform.
+The system was developed to support business operations through an organized digital platform.
 
 ## Main Features
 
@@ -23,18 +23,22 @@ The system was independently developed to support business operations through an
 - Delete spare parts records.
 - Search for products in the inventory area.
 
-### 4. User and Role Management
+### 4. Quotations
+- Create quotations for customers.
+- Consult quotation history.
+
+### 5. User and Role Management
 - Create and manage user accounts.
 - Assign user roles.
 - User roles include:
-  - Administrator
-  - Sales
-  - Visitor
+    - Administrator
+    - Sales
+    - Visitor
 
-### 5. Employee Attendance
+### 6. Employee Attendance
 - Employee attendance registration area.
 
-### 6. Authentication and Session Management
+### 7. Authentication and Session Management
 - User login.
 - Role-based access.
 - Logout functionality.
@@ -45,9 +49,29 @@ The system was independently developed to support business operations through an
 |---|---|
 | HTML | Web page structure |
 | CSS | User interface design |
-| JavaScript | Application functionality |
+| JavaScript / Node.js | Application functionality and Backend |
 | MongoDB | Database management |
+| GitHub | Version control |
 | Visual Studio Code | Development environment |
+
+## How to Run
+
+```bash
+git clone https://github.com/Nao-oos/scar-inventory-management-system
+npm install
+npm start
+
+## Project Structure
+
+- `server.js` - Backend and API
+- `auth.js` - Authentication
+- `index.html` - Main page
+- `inventario.html` - Inventory
+- `ventas.html` - Sales
+- `historial_ventas.html` - Sales history
+- `usuarios.html` - User management
+- `asistencias.html` - Employee attendance
+- `login.html` - Login
 
 ## Project Objectives
 
@@ -60,7 +84,7 @@ The system was independently developed to support business operations through an
 
 ## Development
 
-SCAR was independently developed as a practical software engineering project for a local automotive spare parts business.
+SCAR was developed as a practical software engineering project for a local automotive spare parts business.
 
 The project involved web development, database management, application functionality, and the implementation of different system modules.
 
