@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Ventas - SCAR</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f2f2f2;
+            margin: 0;
+            padding: 20px
+        }
+
+        h1 {
+            color: #0d3b66;
+            text-align: center
+        }
+
+        .contenedor {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+            justify-content: center
+        }
+
+        .panel {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 0 10px #ccc;
+            width: 48%;
+            min-width: 320px
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 10px;
+            margin: 5px 0;
+            box-sizing: border-box;
+            font-size: 15px
+        }
+
+        .producto {
+            border: 1px solid #ddd;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center
+        }
+
+        .producto b {
+            color: #0d3b66
+        }
+
+        button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold
+        }
+
+        .agregar {
+            background: #0d3b66;
+            color: white
+        }
+
+        .cobrar {
+            background: #28a745;
+            color: white;
+            width: 100%;
+            font-size: 18px;
+            margin-top: 10px
+        }
+
+        .quitar {
+            background: #dc3545;
+            color: white;
+            padding: 5px 10px
+        }
+
+        .masmenos {
+            background: #eee;
+            padding: 5px 10px
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse
+        }
+
+        td {
+            padding: 6px;
+            border-bottom: 1px solid #eee
+        }
+
+        .total {
+            font-size: 22px;
+            font-weight: bold;
+            text-align: right;
+            margin-top: 10px
+        }
+
+        .cambio {
+            font-size: 18px;
+            font-weight: bold;
+            color: #0d3b66;
+            text-align: right
+        }
+
+        a {
+            color: #0d3b66
+        }
+
+        /* TICKET */
+        #ticket {
+            display: none
+        }
+
+        @media print {
+            body * {
+                visibility: hidden
+            }
+
+            #ticket,
+            #ticket * {
+                visibility: visible
+            }
+
+            #ticket {
+                display: block !important;
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 80mm;
+                padding: 5mm;
+                font-family: monospace;
+                font-size: 12px;
+                color: black;
+                background: white
+            }
+
+            #ticket h2,
+            #ticket p {
+                text-align: center;
+                margin: 3px 0
+            }
+
+            #ticket hr {
+                border-top: 1px dashed black
+            }
+
+            #ticket table {
+                width: 100%;
+                font-size: 12px
+            }
+
+            #ticket td {
+                border: none;
+                padding: 2px 0
+            }
+        }
+
+        .nav {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            margin: 15px 0
+        }
+
+        .nav a {
+            text-decoration: none;
+            padding: 11px 22px;
+            border-radius: 30px;
+            font-weight: bold;
+            font-size: 15px;
+            transition: .2s;
+            display: inline-block
+        }
+
+        .nav .inicio {
+            background: white;
+            color: #0d3b66;
+            border: 2px solid #0d3b66
+        }
+
+        .nav .inicio:hover {
+            background: #0d3b66;
+            color: white;
+            transform: translateY(-2px)
+        }
+
+        .nav .inventario {
+            background: #289fa7;
+            color: white;
+            border: 2px solid #289fa7;
+            box-shadow: 0 4px 10px rgba(63, 191, 196, 0.35)
+        }
+
+        .nav .inventario:hover {
+            background: #38cfc8;
+            transform: translateY(-2px)
+        }
+
+        .nav .historial {
+            background: #28a739;
+            color: white;
+            border: 2px solid #4cd430;
+            box-shadow: 0 4px 10px rgba(85, 196, 63, 0.35)
+        }
+
+        #msg {
+            display: none;
+            text-align: center;
+            font-weight: bold;
+            font-size: 15px;
+            margin: 12px auto;
+            max-width: 600px;
+            padding: 10px;
+            border-radius: 8px
+        }
+
+        #msg.error {
+            display: block;
+            color: #721c24;
+            background: #f8d7da;
+            border: 1px solid #f5c6cb
+        }
+
+        #msg.ok {
+            display: block;
+            color: #155724;
+            background: #d4edda;
+            border: 1px solid #c3e6cb
+        }
+    </style>
+</head>
+
+<body>
+    <script src="auth.js"></script>
+    <script>proteger('ventas');</script>
+    <h1>Ventas - SCAR</h1>
+    <div class="nav">
+        <a href="index.html" class="inicio">← Volver al inicio</a>
+        <a href="inventario.html" class="inventario">📦 Ver Inventario</a>
+        <a href="historial_ventas.html" class="historial"> Historial Ventas</a>
+
+    </div>
+    <p id="msg"></p>
+    <div class="contenedor">
+        <!-- CATALOGO -->
+        <div class="panel">
+            <h3>Buscar producto</h3>
+            <input id="buscador" placeholder="Buscar por nombre o código..." onkeyup="filtrar()">
+            <div id="catalogo"></div>
+        </div>
+
+        <!-- VENTA -->
+        <div class="panel">
+            <h3>Venta actual</h3>
+            <label>Folio: <b id="folio"></b></label><br><br>
+            <input id="cliente" placeholder="Nombre del cliente">
+            <select id="pago">
+                <option value="Efectivo">Efectivo</option>
+                <option value="Tarjeta">Tarjeta</option>
+                <option value="Transferencia">Transferencia</option>
+            </select>
+            <input id="recibido" type="number" placeholder="Con cuánto paga (solo efectivo)" oninput="calcularCambio()">
+
+            <table>
+                <tbody id="lista"></tbody>
+            </table>
+            <div class="total">Total: $<span id="total">0.00</span></div>
+            <div class="cambio" id="cambioTxt"></div>
+
+            <button class="cobrar" onclick="cobrar()">COBRAR E IMPRIMIR TICKET</button>
+            <button onclick="limpiar()" style="width:100%;margin-top:8px;background:#ffc107">Limpiar venta</button>
+        </div>
+    </div>
+
+    <!-- TICKET 80mm -->
+    <div id="ticket"></div>
+
+    <script>
+        let todos = [];
+        let carrito = [];
+        let folioActual = 'VTA-' + new Date().toISOString().slice(0, 10).replaceAll('-', '') + '-' + Math.floor(1000 + Math.random() * 9000);
+        document.getElementById('folio').textContent = folioActual;
+
+        function mostrarMsg(texto, tipo = 'error') {
+            const msg = document.getElementById('msg');
+            msg.textContent = texto;
+            msg.className = tipo;
+            setTimeout(() => { msg.style.display = 'none'; }, 3000);
+        }
+
+        async function cargar() {
+            try {
+                let r = await fetch('/inventario');
+                todos = await r.json();
+            } catch (e) {
+                todos = JSON.parse(localStorage.getItem('inventario') || '[]');
+            }
+            mostrarCatalogo(todos);
+        }
+        function mostrarCatalogo(datos) {
+            let html = '';
+            datos.forEach((p, i) => {
+                let nombre = p.nombre || p.Nombre || 'Sin nombre';
+                let codigo = p.codigo_interno || p.codigo || '';
+                let precio = parseFloat(p.precio_venta || p.precio || 0);
+                let stock = p.stock_actual ?? p.stock ?? 0;
+                html += `<div class="producto">
+      <div><b>${nombre}</b><br><small>${codigo} | Stock: ${stock} | $${precio.toFixed(2)}</small></div>
+      <button class="agregar" onclick="agregar('${codigo}')" ${stock <= 0 ? 'disabled' : ''}>${stock <= 0 ? 'SIN STOCK' : 'Agregar'}</button>
+    </div>`;
+            });
+            document.getElementById('catalogo').innerHTML = html || 'Sin productos';
+        }
+        function filtrar() {
+            let t = document.getElementById('buscador').value.toLowerCase();
+            let f = todos.filter(p => (p.nombre || '').toLowerCase().includes(t) || (p.codigo_interno || '').toLowerCase().includes(t));
+            mostrarCatalogo(f);
+        }
+        function agregar(codigo) {
+            let prod = todos.find(p => (p.codigo_interno || p.codigo) === codigo);
+            if (!prod) return;
+            let stock = prod.stock_actual ?? prod.stock ?? 0;
+            let existe = carrito.find(x => x.codigo === codigo);
+            if (existe) {
+                if (existe.cantidad >= stock) { mostrarMsg('⚠️ Ya no hay más stock de este producto'); return; }
+                existe.cantidad++;
+            } else {
+                carrito.push({
+                    codigo: codigo,
+                    nombre: prod.nombre,
+                    precio: parseFloat(prod.precio_venta || prod.precio || 0),
+                    cantidad: 1
+                });
+            }
+            pintarCarrito();
+        }
+        function cambiarCant(codigo, delta) {
+            let item = carrito.find(x => x.codigo === codigo);
+            let prod = todos.find(p => (p.codigo_interno || p.codigo) === codigo);
+            let stock = prod ? (prod.stock_actual ?? prod.stock ?? 0) : 99;
+            item.cantidad += delta;
+            if (item.cantidad > stock) { mostrarMsg('⚠️ No hay más stock'); item.cantidad = stock; }
+            if (item.cantidad <= 0) carrito = carrito.filter(x => x.codigo !== codigo);
+            pintarCarrito();
+        }
+        function quitar(codigo) { carrito = carrito.filter(x => x.codigo !== codigo); pintarCarrito(); }
+        function pintarCarrito() {
+            let html = '';
+            let total = 0;
+            carrito.forEach(item => {
+                let sub = item.precio * item.cantidad;
+                total += sub;
+                html += `<tr><td>${item.nombre}<br><small>${item.codigo}</small></td>
+    <td><button class="masmenos" onclick="cambiarCant('${item.codigo}',-1)">-</button> ${item.cantidad} <button class="masmenos" onclick="cambiarCant('${item.codigo}',1)">+</button></td>
+    <td>$${sub.toFixed(2)}</td>
+    <td><button class="quitar" onclick="quitar('${item.codigo}')">X</button></td></tr>`;
+            });
+            document.getElementById('lista').innerHTML = html;
+            document.getElementById('total').textContent = total.toFixed(2);
+            calcularCambio();
+        }
+        function calcularCambio() {
+            let total = parseFloat(document.getElementById('total').textContent || 0);
+            let recibido = parseFloat(document.getElementById('recibido').value || 0);
+            let pago = document.getElementById('pago').value;
+            if (pago === 'Efectivo' && recibido > 0) {
+                let cambio = recibido - total;
+                document.getElementById('cambioTxt').textContent = cambio >= 0 ? 'Cambio: $' + cambio.toFixed(2) : 'Falta: $' + Math.abs(cambio).toFixed(2);
+            } else {
+                document.getElementById('cambioTxt').textContent = '';
+            }
+        }
+        function limpiar() {
+            carrito = [];
+            document.getElementById('recibido').value = '';
+            document.getElementById('cliente').value = '';
+            pintarCarrito();
+            folioActual = 'VTA-' + new Date().toISOString().slice(0, 10).replaceAll('-', '') + '-' + Math.floor(1000 + Math.random() * 9000);
+            document.getElementById('folio').textContent = folioActual;
+        }
+        async function cobrar() {
+            if (carrito.length === 0) { mostrarMsg('⚠️ Agrega al menos un producto'); return; }
+            let cliente = document.getElementById('cliente').value.trim() || 'Cliente Mostrador';
+            let pago = document.getElementById('pago').value;
+            let recibido = parseFloat(document.getElementById('recibido').value || 0);
+            let total = carrito.reduce((s, x) => s + x.precio * x.cantidad, 0);
+            if (pago === 'Efectivo' && recibido > 0 && recibido < total) { mostrarMsg('⚠️ El pago en efectivo es menor al total'); return; }
+
+            let venta = {
+                folio: folioActual,
+                fecha: new Date(),
+                cliente: cliente,
+                pago: pago,
+                recibido: recibido,
+                total: total,
+                productos: carrito
+            };
+
+            // 1. Guardar venta y descontar stock en el servidor
+            try {
+                let r = await fetch('/ventas', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(venta) });
+                let resp = await r.json();
+                if (!resp.ok && !resp.okVenta) throw new Error('No se pudo guardar');
+            } catch (e) {
+                mostrarMsg('❌ No se pudo guardar en el servidor, revisa server.js' + e.message);
+                return;
+            }
+
+            // 2. Ticket
+            let cambio = pago === 'Efectivo' && recibido > 0 ? (recibido - total) : 0;
+            let itemsHtml = carrito.map(x => `<tr><td>${x.cantidad} x ${x.nombre}<br><small>${x.codigo}</small></td><td style="text-align:right">$${(x.precio * x.cantidad).toFixed(2)}</td></tr>`).join('');
+            document.getElementById('ticket').innerHTML = `
+    <h2>SCAR - REFACCIONARIA</h2>
+    <p>Jaltepec, Hidalgo</p>
+    <hr>
+    <p>Folio: ${folioActual}<br>Fecha: ${new Date().toLocaleString()}<br>Cliente: ${cliente}<br>Pago: ${pago}</p>
+    <hr>
+    <table>${itemsHtml}</table>
+    <hr>
+    <p style="text-align:right;font-size:14px"><b>TOTAL: $${total.toFixed(2)}</b><br>${pago === 'Efectivo' && recibido > 0 ? `Recibido: $${recibido.toFixed(2)}<br>Cambio: $${cambio.toFixed(2)}` : ''}</p>
+    <hr>
+    <p>¡Gracias por su compra!</p>
+  `;
+            window.print();
+            limpiar();
+            cargar(); // recargar inventario con stock ya descontado
+        }
+        cargar();
+    </script>
+</body>
+
+</html>

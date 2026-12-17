@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Asistencias</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Arial, sans-serif;
+        }
+
+        body {
+            background: #eef2f7;
+            padding: 30px 20px;
+            color: #1e293b;
+        }
+
+        .contenedor {
+            max-width: 950px;
+            margin: 0 auto;
+        }
+
+        .encabezado {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        h2 {
+            font-size: 28px;
+            color: #0f172a;
+        }
+
+        h2 span {
+            color: #2563eb;
+        }
+
+        .acciones {
+            display: flex;
+            gap: 10px;
+        }
+
+        button {
+            border: none;
+            padding: 11px 22px;
+            border-radius: 10px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn-actualizar {
+            background: #2563eb;
+            color: white;
+            box-shadow: 0 4px 10px rgba(37, 99, 235, 0.3);
+        }
+
+        .btn-actualizar:hover {
+            background: #1d4ed8;
+            transform: translateY(-2px);
+        }
+
+        .btn-volver {
+            background: white;
+            color: #334155;
+            border: 1px solid #cbd5e1;
+        }
+
+        .btn-volver:hover {
+            background: #f1f5f9;
+            transform: translateY(-2px);
+        }
+
+        .tabla-card {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #0f172a;
+            color: white;
+            padding: 16px 12px;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            text-align: center;
+        }
+
+        td {
+            padding: 15px 12px;
+            text-align: center;
+            font-size: 15px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        tbody tr {
+            transition: 0.15s;
+        }
+
+        tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .rueda {
+            display: inline-block;
+            width: 13px;
+            height: 13px;
+            border-radius: 50%;
+            margin-right: 7px;
+            vertical-align: middle;
+            box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .roja {
+            background: #ef4444;
+        }
+
+        .verde {
+            background: #22c55e;
+        }
+
+        @media (max-width: 600px) {
+            h2 {
+                font-size: 22px;
+            }
+
+            .encabezado {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .acciones {
+                flex-direction: column;
+            }
+
+            button {
+                width: 100%;
+            }
+
+            th,
+            td {
+                padding: 11px 7px;
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="contenedor">
+
+        <div class="encabezado">
+            <h2>Registro de <span>Asistencias</span></h2>
+            <div class="acciones">
+                <button class="btn-volver" onclick="location.href='index.html'">← Volver al Inicio</button>
+                <button class="btn-actualizar" onclick="cargar()">↻ Actualizar</button>
+            </div>
+        </div>
+
+        <div class="tabla-card">
+            <table>
+                <tr>
+                    <th>Usuario</th>
+                    <th>Rol</th>
+                    <th>Fecha</th>
+                    <th>Hora Entrada</th>
+                    <th>Hora Salida</th>
+                    <th>Estado</th>
+                </tr>
+                <tbody id="tabla"></tbody>
+            </table>
+        </div>
+
+    </div>
+
+    <script>
+        function cargar() {
+            let lista = JSON.parse(localStorage.getItem('asistencias') || '[]');
+            let html = '';
+            if (lista.length === 0) {
+                html = '<tr><td colspan="6">Todavía no hay registros</td></tr>';
+            } else {
+                lista.forEach(a => {
+                    let tarde = a.entrada.estado && a.entrada.estado.includes('RETARDO');
+                    let clase = tarde ? 'roja' : 'verde';
+                    let texto = tarde ? 'Retardo' : 'A tiempo';
+                    html += `<tr>
+        <td>${a.user}</td>
+        <td>${a.rol || '-'}</td>
+        <td>${a.fecha || '-'}</td>
+        <td>${a.entrada.hora || '-'}</td>
+        <td>${a.salida ? a.salida.hora : '---'}</td>
+        <td><span class="rueda ${clase}"></span> ${texto}</td>
+      </tr>`;
+                });
+            }
+            document.getElementById('tabla').innerHTML = html;
+        }
+        cargar();
+    </script>
+</body>
+
+</html>

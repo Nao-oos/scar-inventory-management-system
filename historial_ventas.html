@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Historial de Ventas - SCAR</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      margin: 0;
+      padding: 20px
+    }
+
+    h1 {
+      color: #0d3b66;
+      text-align: center
+    }
+
+    .cajas {
+      display: flex;
+      gap: 15px;
+      justify-content: center;
+      flex-wrap: wrap
+    }
+
+    .caja {
+      background: white;
+      padding: 15px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px #ccc;
+      text-align: center;
+      min-width: 150px
+    }
+
+    .caja b {
+      font-size: 22px;
+      color: #0d3b66
+    }
+
+    .panel {
+      background: white;
+      padding: 15px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px #ccc;
+      margin-top: 20px
+    }
+
+    input {
+      padding: 10px;
+      width: 100%;
+      box-sizing: border-box;
+      margin-bottom: 10px;
+      font-size: 15px
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white
+    }
+
+    th,
+    td {
+      padding: 10px;
+      border: 1px solid #ddd;
+      text-align: left;
+      vertical-align: top
+    }
+
+    th {
+      background: #0d3b66;
+      color: white
+    }
+
+    button {
+      padding: 10px 15px;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: bold;
+      background: #0d3b66;
+      color: white
+    }
+
+    .btn-dia {
+      background: #0d3b66
+    }
+
+    a {
+      color: #0d3b66
+    }
+
+    @media print {
+      body * {
+        visibility: hidden
+      }
+
+      #corte,
+      #corte * {
+        visibility: visible
+      }
+
+      #corte {
+        display: block !important;
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 80mm;
+        padding: 5mm;
+        font-family: monospace;
+        font-size: 12px
+      }
+
+      #corte h2,
+      #corte p {
+        text-align: center
+      }
+    }
+
+    .nav {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      margin: 15px 0
+    }
+
+    .nav a {
+      text-decoration: none;
+      padding: 11px 22px;
+      border-radius: 30px;
+      font-weight: bold;
+      font-size: 15px;
+      transition: .2s;
+      display: inline-block
+    }
+
+    .nav .inicio {
+      background: white;
+      color: #0d3b66;
+      border: 2px solid #0d3b66
+    }
+
+    .nav .inicio:hover {
+      background: #0d3b66;
+      color: white;
+      transform: translateY(-2px)
+    }
+
+    .nav .ventas {
+      background: #28a745;
+      color: white;
+      border: 2px solid #28a745;
+      box-shadow: 0 4px 10px rgba(40, 167, 69, .35)
+    }
+
+    .nav .ventas:hover {
+      background: #218838;
+      transform: translateY(-2px)
+    }
+    .nav .inventario {
+      background: #5daed4;
+      color: white;
+      border: 2px solid #5daed4;
+      box-shadow: 0 4px 10px rgba(40, 167, 69, .35)
+    }
+    .nav .inventario:hover {
+      background: #679bb9;
+      transform: translateY(-2px)
+    }
+  </style>
+</head>
+
+<body>
+  <script src="auth.js"></script>
+  <script>proteger('historial');</script>
+  <h1>Historial de Ventas - SCAR</h1>
+  <div class="nav">
+  <a href="index.html" class="inicio">← Volver al inicio</a>
+  <a href="ventas.html" class="ventas">🛒 Ir a Ventas</a>
+  <a href="inventario.html" class="inventario">📦 Ver Inventario</a>
+</div>
+
+  <div class="cajas">
+    <div class="caja"><b>Ventas Hoy</b><br><span id="numHoy">0</span></div>
+    <div class="caja"><b>Total Hoy</b><br>$<span id="totalHoy">0.00</span></div>
+    <div class="caja"><b>Efectivo Hoy</b><br>$<span id="totalEfectivo">0.00</span></div>
+    <div class="caja"><b>Tarjeta Hoy</b><br>$<span id="totalTarjeta">0.00</span></div>
+    <div class="caja"><b>Transferencia Hoy</b><br>$<span id="totalTrans">0.00</span></div>
+    <div class="caja"><b>Total Semana</b><br>$<span id="totalSemana">0.00</span></div>
+    <div class="caja"><b>Total Mes</b><br>$<span id="totalMes">0.00</span></div>
+  </div>
+
+  <div class="panel">
+    <input id="buscador" placeholder="Buscar por folio o cliente..." onkeyup="filtrar()">
+    <button class="btn-dia" onclick="imprimirCorte()">🖨️ Imprimir Corte de Caja de Hoy</button>
+    <button class="btn-dia" onclick="reporteSemana()">🖨️ Imprimir Reporte de la Semana</button>
+    <button class="btn-dia" onclick="reporteMes()">🖨️ Imprimir Reporte del Mes</button>
+    <button onclick="cargar()" style="background:#28a745">🔄 Recargar</button>
+    <div id="grupos"></div>
+    <p id="debug" style="color:#888;font-size:13px"></p>
+  </div>
+  <div id="corte" style="display:none"></div>
+
+  <script>
+    let todas = [];
+    async function cargar() {
+      try {
+        let r = await fetch('/ventas');
+        let datos = await r.json();
+        todas = datos.filter(v => v && v.folio);
+        todas.sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
+        document.getElementById('debug').textContent = 'Se encontraron ' + todas.length + ' ventas en total';
+        mostrar(todas);
+        corteHoy();
+      } catch (e) {
+        document.getElementById('debug').textContent = 'Error: ' + e.message;
+      }
+    }
+    function prodsTexto(v) {
+      if (Array.isArray(v.productos)) return v.productos.map(p => (p.cantidad || 1) + ' x ' + (p.nombre || p.codigo || '')).join('<br>');
+      return v.productos || 'Sin productos';
+    }
+    function mostrar(datos) {
+      let grupos = {};
+      datos.forEach(v => {
+        let dia = new Date(v.fecha).toLocaleDateString('es-MX');
+        if (!grupos[dia]) grupos[dia] = { ventas: [], total: 0 };
+        grupos[dia].ventas.push(v);
+        grupos[dia].total += Number(v.total || 0);
+      });
+      let html = '';
+      Object.keys(grupos).sort((a, b) => new Date(grupos[b].ventas[0].fecha) - new Date(grupos[a].ventas[0].fecha)).forEach(dia => {
+        let g = grupos[dia];
+        html += `<div class="caja"> 
+      <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; align-items:center">
+        <h3 style="margin:0">${dia} - ${g.ventas.length} ventas </h3>
+        <b> Total del dia: $${g.total.toFixed(2)}</b>
+        <button class="btn-dia" onclick="reporteDia('${dia}')">Generar Reporte del dia </button>
+      </div>
+      <table>
+        <tr><th>Folio</th><th>Fecha</th><th>Cliente</th><th>Pago</th><th>Productos</th><th>Total</th><th></th></tr>`;
+        g.ventas.forEach(v => {
+          html += `<tr><td>${v.folio}</td><td>${new Date(v.fecha).toLocaleDateString('es-MX')}</td><td>${v.cliente || ''}</td><td>${v.pago || ''}</td><td>${prodsTexto(v)}</td><td><b>$${Number(v.total || 0).toFixed(2)}</b></td><td><button onclick="eliminar('${v.folio}')">Eliminar</button></td></tr>`;
+        });
+        html += `</table></div>`;
+      });
+      document.getElementById('grupos').innerHTML = html || '<div class="caja">Sin ventas todavia</div>';
+    }
+    function esHoy(fecha) {
+      try {
+        let f = new Date(fecha);
+        let hoy = new Date();
+        return f.toLocaleDateString() === hoy.toLocaleDateString();
+      } catch (e) { return false; }
+    }
+    function corteHoy() {
+      let hoy = todas.filter(v => esHoy(v.fecha));
+      let total = hoy.reduce((s, v) => s + Number(v.total || 0), 0);
+      let ef = hoy.filter(v => v.pago === 'Efectivo').reduce((s, v) => s + Number(v.total || 0), 0);
+      let tj = hoy.filter(v => v.pago === 'Tarjeta').reduce((s, v) => s + Number(v.total || 0), 0);
+      let tr = hoy.filter(v => v.pago === 'Transferencia').reduce((s, v) => s + Number(v.total || 0), 0);
+      document.getElementById('numHoy').textContent = hoy.length;
+      document.getElementById('totalHoy').textContent = total.toFixed(2);
+      document.getElementById('totalEfectivo').textContent = ef.toFixed(2);
+      document.getElementById('totalTarjeta').textContent = tj.toFixed(2);
+      document.getElementById('totalTrans').textContent = tr.toFixed(2);
+      let h = new Date();
+      let inicio = new Date(h);
+      inicio.setDate(h.getDate() - h.getDay());
+      let sem = todas.filter(v => new Date(v.fecha) >= inicio).reduce((s, v) => s + Number(v.total || 0), 0);
+      let mes = todas.filter(v => { let f = new Date(v.fecha); return f.getMonth() === h.getMonth() && f.getFullYear() === h.getFullYear(); }).reduce((s, v) => s + Number(v.total || 0), 0);
+      document.getElementById('totalSemana').textContent = sem.toFixed(2);
+      document.getElementById('totalMes').textContent = mes.toFixed(2);
+    }
+    function filtrar() {
+      let t = document.getElementById('buscador').value.toLowerCase();
+      let f = todas.filter(v => (v.folio || '').toLowerCase().includes(t) || (v.cliente || '').toLowerCase().includes(t));
+      mostrar(f);
+    }
+    function imprimirCorte() {
+      let hoy = todas.filter(v => esHoy(v.fecha));
+      let total = hoy.reduce((s, v) => s + Number(v.total || 0), 0);
+      let ef = hoy.filter(v => v.pago === 'Efectivo').reduce((s, v) => s + Number(v.total || 0), 0);
+      let tj = hoy.filter(v => v.pago === 'Tarjeta').reduce((s, v) => s + Number(v.total || 0), 0);
+      let tr = hoy.filter(v => v.pago === 'Transferencia').reduce((s, v) => s + Number(v.total || 0), 0);
+      let lista = hoy.map(v => `${v.folio} - ${v.cliente} - $${Number(v.total || 0).toFixed(2)}`).join('<br>');
+      document.getElementById('corte').innerHTML = `<h2>SCAR - CORTE DE CAJA ${new Date().toLocaleDateString()}</h2><p>Ventas: ${hoy.length}<br>Total: $${total.toFixed(2)}<br>Efectivo: $${ef.toFixed(2)}<br>Tarjeta: $${tj.toFixed(2)}<br>Transferencia: $${tr.toFixed(2)}</p><p>${lista}</p><p>Gracias!</p>`;
+      window.print();
+    }
+    async function eliminar(folio) {
+      if (!confirm('¿Eliminar esta venta y regresar el stock? Folio: ' + folio)) return;
+      await fetch('/ventas/' + folio, { method: 'DELETE' });
+      cargar();
+    }
+    function imprimir(titulo, lista) {
+      let total = lista.reduce((s, v) => s + Number(v.total || 0), 0);
+      let w = window.open('', '_blank');
+      w.document.write(`<h2>${titulo}</h2><p>Total: $${total.toFixed(2)} - Ventas: ${lista.length}</p><hr>` + lista.map(v => `<p>${v.folio} - ${new Date(v.fecha).toLocaleString('es-MX')} - ${v.cliente || ''} - ${v.pago || ''} - ${Array.isArray(v.productos) ? v.productos.map(p => p.nombre || p.codigo).join(', ') : v.productos} - $${v.total}</p>`).join(''));
+      w.document.write(`<script>window.print()<\/script>`);
+    }
+    function reporteDia(dia) {
+      imprimir('Reporte del dia ' + dia, todas.filter(v => new Date(v.fecha).toLocaleDateString('es-MX') === dia));
+    }
+    function reporteSemana() {
+      let h = new Date();
+      let ini = new Date(h);
+      ini.setDate(h.getDate() - h.getDay());
+      imprimir('Reporte de la Semana', todas.filter(v => new Date(v.fecha) >= ini));
+    }
+    function reporteMes() {
+      let h = new Date();
+      imprimir('Reporte del mes', todas.filter(v => { let f = new Date(v.fecha); return f.getMonth() === h.getMonth() && f.getFullYear() === h.getFullYear(); }));
+    }
+    cargar();
+  </script>
+</body>
+
+</html>

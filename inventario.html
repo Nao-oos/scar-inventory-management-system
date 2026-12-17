@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <meta charset="utf-8">
+    <title>Inventario - SCAR</title>
+    <style>
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: linear-gradient(135deg, #eef3f8, #f4f4f4);
+            margin: 0;
+            min-height: 100vh
+        }
+
+        h1 {
+            color: #0d3b66;
+            text-align: center;
+            margin: 10px 0 18px;
+            font-size: 32px
+        }
+
+        .nav {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 18px
+        }
+
+        .nav a {
+            text-decoration: none
+        }
+
+        .nav button {
+            background: white;
+            color: #0d3b66;
+            border: 2px solid #0d3b66;
+            padding: 11px 24px;
+            border-radius: 30px;
+            font-weight: bold;
+            font-size: 15px;
+            cursor: pointer;
+            transition: .2s
+        }
+
+        .nav button:hover {
+            background: #0d3b66;
+            color: white;
+            transform: translateY(-2px)
+        }
+
+        .panel {
+            background: white;
+            max-width: 1100px;
+            margin: auto;
+            padding: 22px;
+            border-radius: 16px;
+            box-shadow: 0 8px 25px rgba(13, 59, 102, .15)
+        }
+
+        #buscador {
+            padding: 13px 16px;
+            width: 100%;
+            max-width: 520px;
+            display: block;
+            margin: 0 auto 20px;
+            border: 2px solid #dde6ee;
+            border-radius: 30px;
+            font-size: 15px;
+            outline: none;
+            background: #fbfdff;
+            transition: .2s
+        }
+
+        #buscador:focus {
+            border-color: #0d3b66;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(13, 59, 102, .12)
+        }
+
+        .tabla-wrap {
+            overflow-x: auto;
+            border-radius: 12px;
+            border: 1px solid #e3ebf2
+        }
+
+        table {
+            width: 100%;
+            background: white;
+            border-collapse: collapse;
+            min-width: 850px
+        }
+
+        th,
+        td {
+            border: 1px solid #e7eef4;
+            padding: 12px;
+            text-align: left;
+            font-size: 14px
+        }
+
+        th {
+            background: #0d3b66;
+            color: white;
+            white-space: nowrap
+        }
+
+        tbody tr {
+            transition: .15s
+        }
+
+        tbody tr:hover {
+            background: #f2f7fc
+        }
+
+        .rojo {
+            background: #ffe1e1 !important;
+            font-weight: bold
+        }
+
+        .rojo td:first-child {
+            border-left: 5px solid #dc3545
+        }
+
+        .verde {
+            color: green;
+            font-weight: bold
+        }
+
+        td button {
+            border: none;
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 13px;
+            transition: .2s;
+            white-space: nowrap
+        }
+
+        td button:hover {
+            transform: scale(1.06)
+        }
+
+        td:last-child button:first-child {
+            background: #0d6efd;
+            color: white;
+            margin-right: 6px
+        }
+
+        td:last-child button:last-child {
+            background: #dc3545;
+            color: white
+        }
+
+        @media(max-width:600px) {
+            h1 {
+                font-size: 26px
+            }
+
+            .panel {
+                padding: 14px
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <h1>📦 Inventario SCAR</h1>
+    <div class="nav"><a href="/"><button>← Volver al inicio</button></a>
+    <a href="historial_ventas.html"><button>🧾 Historial Ventas</button></a></div>
+    <div class="panel">
+        <input id="buscador" placeholder="🔍 Buscar por nombre o código..." onkeyup="filtrar()">
+        <div class="tabla-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Código</th>
+                        <th>Nombre</th>
+                        <th>Categoría</th>
+                        <th>Precio</th>
+                        <th>Stock</th>
+                        <th>Mínimo</th>
+                        <th>Ubicación</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody id="tabla"></tbody>
+            </table>
+        </div>
+    </div>
+    <script src="auth.js"></script>
+    <script>proteger('inventario')</script>
+    <script>
+        let todos = [];
+        fetch('/inventario')
+            .then(r => r.json())
+            .then(datos => {
+                todos = datos; mostrar(datos);
+            });
+        function mostrar(datos) {
+            let html = "";
+            datos.forEach(p => {
+                let bajo = p.stock_actual <=
+                    p.stock_minimo;
+                html += `<tr class="${bajo ? 'rojo' : ''}">
+                    <td>${p.codigo_interno}</td>
+                    <td>${p.nombre}</td>
+                    <td>${p.categoria}</td>
+                    <td>$${p.precio_venta}</td>
+                    <td>${p.stock_actual}</td>
+                    <td>${p.stock_minimo || 0}</td>
+                    <td>${p.ubicacion_almacen || '-'}</td>
+                    <td>${bajo ? '⚠️ STOCK BAJO' :
+                        '✅ OK'}</td>
+                        <td><button onclick="editar('${p._id}')">Editar</button>
+                        <button onclick="borrar('${p._id}')">Borrar</button></td>
+                        </tr>`;
+            });
+
+            document.getElementById('tabla').innerHTML = html;
+        }
+        async function borrar(id) {
+            if (!confirm('¿Borrar esta refacción')) return;
+            await fetch('/inventario/' + id,
+                { method: 'DELETE' });
+            location.reload();
+        }
+        async function editar(id) {
+            location.href='actualizar_inventario.html?id=' + id;
+        }
+        function filtrar() {
+            let texto = document.getElementById('buscador').value.toLowerCase();
+            let filtrados = todos.filter(p => p.nombre.toLowerCase().includes(texto)
+                || p.codigo_interno.toLowerCase().includes(texto));
+            mostrar(filtrados);
+        }
+        aplicarPermisosinventario();
+    </script>
+</body>
+
+</html>

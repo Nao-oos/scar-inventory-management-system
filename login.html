@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Entrar</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #111;
+            color: #fff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0
+        }
+
+        .caja {
+            background: #222;
+            padding: 30px;
+            border-radius: 12px;
+            width: 320px;
+            text-align: center
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border: 0;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 8px;
+            border: 0;
+            box-sizing: border-box
+        }
+
+        .admin {
+            background: #c0392b;
+            color: #fff
+        }
+
+        .vend {
+            background: #2471a3;
+            color: #fff
+        }
+
+        .visita {
+            background: #27ae60;
+            color: #fff
+        }
+    </style>
+</head>
+
+<body>
+    <div class="caja">
+        <h2>¿Quién eres?</h2>
+        <button class="admin" onclick="tipo='admin'">Soy Admin</button>
+        <button class="vend" onclick="tipo='vendedor'">Soy Vendedor</button>
+        <button class="visita" onclick="entrarVisitante()">👁️ Soy Visitante</button>
+        <hr>
+        <input id="u" placeholder="Usuario">
+        <input id="p" type="password" placeholder="Contraseña">
+        <button onclick="entrar()">Entrar</button>
+        <p id="msg"></p>
+    </div>
+    <script>
+        let tipo = 'admin';
+        function entrarVisitante() {
+            localStorage.setItem('rol', 'visitante');
+            localStorage.setItem('usuario', 'visitante');
+            location = 'index.html';
+        }
+        async function entrar() {
+            let r = await fetch('/login', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ usuario: u.value, password: p.value })
+            });
+            let d = await r.json();
+            if (!d.ok) { mostrarMsg('❌ Mal usuario o contraseña'); return; }
+            if (tipo === 'admin' && d.rol !== 'admin_general') { mostrarMsg('❌ No eres admin'); return; }
+            if (tipo === 'vendedor' && d.rol !== 'ventas') { mostrarMsg('❌ No eres vendedor'); return; }
+            localStorage.setItem('rol', d.rol);
+            localStorage.setItem('usuario', u.value);
+            mostrarMsg('✅ Rol guardado: ' + d.rol, 'ok');
+            setTimeout(() => { location = 'index.html'; }, 800);
+        }
+    </script>
+</body>
+
+</html>

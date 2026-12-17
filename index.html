@@ -1,0 +1,916 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>SCAR</title>
+  <meta name="description" content="">
+  <meta name="keywords" content="">
+
+  <!-- Favicons -->
+  <link href="assets/img/favicon.png" rel="icon">
+  <link href="assets/img/apple-touch-icon.png" rel="apple-touch-icon">
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com" rel="preconnect">
+  <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,100;0,300;0,400;0,500;0,700;0,900;1,100;1,300;1,400;1,500;1,700;1,900&family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Raleway:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&display=swap"
+    rel="stylesheet">
+
+  <!-- Vendor CSS Files -->
+  <link href="assets/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+  <link href="assets/vendor/bootstrap-icons/bootstrap-icons.css" rel="stylesheet">
+  <link href="assets/vendor/aos/aos.css" rel="stylesheet">
+  <link href="assets/vendor/glightbox/css/glightbox.min.css" rel="stylesheet">
+  <link href="assets/vendor/swiper/swiper-bundle.min.css" rel="stylesheet">
+
+  <!-- Main CSS File -->
+  <link href="assets/css/main.css" rel="stylesheet">
+
+  <!-- =======================================================
+  * Template Name: Squadfree
+  * Template URL: https://bootstrapmade.com/squadfree-free-bootstrap-template-creative/
+  * Updated: Aug 07 2024 with Bootstrap v5.3.3
+  * Author: BootstrapMade.com
+  * License: https://bootstrapmade.com/license/
+  ======================================================== -->
+
+  <style>
+    @media print {
+
+      html,
+      body {
+        height: auto !important;
+        overflow: visible !important;
+        margin: 0 !important;
+        padding: 0 !important;
+      }
+
+      body * {
+        visibility: hidden;
+      }
+
+      #cotizacion,
+      #cotizacion * {
+        visibility: visible;
+      }
+
+      #cotizacion {
+        position: absolute !important;
+        top: 0 !important;
+        left: 0 !important;
+        width: 100% !important;
+        display: block !important;
+        height: auto !important;
+        overflow: visible !important;
+      }
+
+      main,
+      section,
+      .container,
+      .row,
+      #portfolio,
+      #catalogo-grid {
+        height: 0 !important;
+        min-height: 0 !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        overflow: hidden !important;
+      }
+    }
+
+    @page {
+      margin: 12mm;
+    }
+
+    .btn-salir {
+      display: none;
+      position: fixed;
+      top: 22px;
+      right: 8px;
+      z-index: 9999;
+      background: #1b3a5f;
+      color: white;
+      border: none;
+      padding: 3px 6px;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, .35);
+    }
+
+    .btn-salir:hover {
+      background: #0f243d;
+    }
+  </style>
+</head>
+
+<body class="index-page">
+  <p id="msg"
+    style="display:none; position:fixed; top:18px; left:50%; transform:translateX(-50%); z-index:10000; font-family:Arial; font-weight:bold; font-size:15px; padding:12px 20px; border-radius:12px; box-shadow:0 10px 25px rgba(0,0,0,.25); max-width:90%; text-align:center;">
+  </p>
+  <script>
+    function mostrarMsg(texto, tipo = 'error') {
+      const msg = document.getElementById('msg');
+      msg.textContent = texto;
+      msg.style.display = 'block';
+      msg.style.background = tipo === 'ok' ? '#d4edda' : '#f8d7da';
+      msg.style.color = tipo === 'ok' ? '#155724' : '#721c24';
+      msg.style.border = tipo === 'ok' ? '1px solid #c3e6cb' : '1px solid #f5c6cb';
+      setTimeout(() => { msg.style.display = 'none'; }, 3000);
+    }
+  </script>
+  <div id="loginBox"
+    style="display:none; position:fixed; inset:0; background:rgba(15,23,42,.75); backdrop-filter:blur(6px); align-items:center; justify-content:center; z-index:9999; font-family:Arial, sans-serif; padding:20px; box-sizing:border-box;">
+    <div
+      style="background:white; padding:32px 28px; border-radius:20px; width:100%; max-width:360px; text-align:center; box-shadow:0 25px 50px rgba(0,0,0,.35);">
+
+      <div
+        style="width:64px; height:64px; background:#0d6efd; color:white; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:28px; font-weight:bold; margin:0 auto 14px auto; box-shadow:0 8px 20px rgba(13,110,253,.35);">
+        S</div>
+
+      <h2 style="margin:0 0 6px 0; color:#111827; font-size:26px; letter-spacing:2px;">SCAR</h2>
+      <p style="margin:0 0 22px 0; color:#6b7280; font-size:14px;">Selecciona cómo quieres entrar</p>
+
+      <button onclick="elegir('admin_general')"
+        style="background:#111827; color:white; width:100%; padding:12px; margin-top:8px; border:0; border-radius:12px; cursor:pointer; font-size:15px; font-weight:bold;">Soy
+        Admin</button>
+
+      <button onclick="elegir('ventas')"
+        style="background:#f3f4f6; color:#111827; width:100%; padding:12px; margin-top:8px; border:1.5px solid #e5e7eb; border-radius:12px; cursor:pointer; font-size:15px; font-weight:bold;">Soy
+        Vendedor</button>
+
+      <button onclick="entrarVisitante()"
+        style="background:#27ae60; color:white; width:100%; padding:12px; margin-top:8px; border:0; border-radius:12px; cursor:pointer; font-size:15px; font-weight:bold; box-shadow:0 6px 16px rgba(39,174,96,.35);">👁️
+        Soy Visitante</button>
+
+      <div id="paso2" style="display:none; margin-top:18px; padding-top:18px; border-top:1px solid #e5e7eb;">
+        <input id="u" placeholder="Usuario"
+          style="display:block; width:100%; box-sizing:border-box; padding:12px 14px; margin:8px 0; border:1.5px solid #d1d5db; border-radius:10px; font-size:15px; outline:none;">
+        <input id="c" type="password" placeholder="Contraseña"
+          style="display:block; width:100%; box-sizing:border-box; padding:12px 14px; margin:8px 0; border:1.5px solid #d1d5db; border-radius:10px; font-size:15px; outline:none;">
+        <button onclick="entrar()"
+          style="background:#0d6efd; color:white; width:100%; padding:12px; margin-top:10px; border:0; border-radius:12px; cursor:pointer; font-size:15px; font-weight:bold; box-shadow:0 6px 16px rgba(13,110,253,.35);">Entrar</button>
+      </div>
+
+    </div>
+  </div>
+  <button id="btnSalir" onclick="prueba()" class="btn-salir">Cerrar Sesión</button>
+  <div id="cajaAsistencia"
+    style="position:fixed; inset:0; background:rgba(15,23,42,.88); backdrop-filter:blur(6px); z-index:9998; display:none; align-items:center; justify-content:center; font-family:Arial, sans-serif; padding:20px; box-sizing:border-box;">
+    <div
+      style="background:white; padding:34px 30px; border-radius:20px; width:100%; max-width:380px; text-align:center; box-shadow:0 25px 50px rgba(0,0,0,.4);">
+
+      <div
+        style="width:64px; height:64px; background:#111827; color:white; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:28px; margin:0 auto 14px auto;">
+        🕐</div>
+
+      <h2 style="margin:0 0 6px 0; color:#111827; font-size:24px;">Registro de Asistencia</h2>
+      <p style="margin:0 0 22px 0; color:#6b7280; font-size:14px;">Horario de 8:00 - 16:00 &nbsp;||&nbsp; Tolerancia de
+        10 min</p>
+
+      <button id="btnEntrada" onclick="registrarEntrada()"
+        style="display:block; width:100%; padding:14px; margin-bottom:12px; font-size:16px; font-weight:bold; border:none; border-radius:12px; background:#27ae60; color:white; cursor:pointer; box-shadow:0 6px 16px rgba(39,174,96,.35);">ENTRADA</button>
+
+      <button id="btnSalida" onclick="registrarSalida()"
+        style="display:none; width:100%; padding:14px; font-size:16px; font-weight:bold; border:none; border-radius:12px; background:#e74c3c; color:white; cursor:pointer; box-shadow:0 6px 16px rgba(231,76,60,.35);">SALIDA</button>
+      <p id="estadoAsistencia"
+        style="font-weight:bold; margin-top:18px; margin-bottom:0; color:#374151; font-size:15px; min-height:20px;"></p>
+    </div>
+  </div>
+  <div id="modalSalir"
+    style="position:fixed; inset:0; background:rgba(15,23,42,.88); backdrop-filter:blur(6px); z-index:9999; display:none; align-items:center; justify-content:center; font-family:Arial, sans-serif; padding:20px; box-sizing:border-box;">
+    <div
+      style="background:white; padding:30px 28px; border-radius:20px; width:100%; max-width:360px; text-align:center; box-shadow:0 25px 50px rgba(0,0,0,.4);">
+      <h3 style="margin:0 0 8px 0; color:#111827; font-size:21px;">¿Cerrar sesión?</h3>
+      <p style="margin:0 0 22px 0; color:#6b7280; font-size:14px;">Elige cómo quieres salir</p>
+      <button id="btnSalirConSalida" onclick="salirConSalida()"
+        style="display:block; width:100%; padding:13px; margin-bottom:10px; font-size:15px; font-weight:bold; border:none; border-radius:12px; background:#e74c3c; color:white; cursor:pointer;">Cerrar
+        sesión y registrar SALIDA</button>
+      <button onclick="salirSolo()"
+        style="display:block; width:100%; padding:13px; margin-bottom:10px; font-size:15px; font-weight:bold; border:none; border-radius:12px; background:#111827; color:white; cursor:pointer;">Solo
+        cerrar sesión</button>
+      <button onclick="cancelarSalir()"
+        style="display:block; width:100%; padding:12px; font-size:15px; font-weight:bold; border:none; border-radius:12px; background:#f3f4f6; color:#111827; cursor:pointer;">Cancelar</button>
+    </div>
+  </div>
+  <script>
+    let rolSel = '';
+    function elegir(r) {
+      rolSel = r; paso2.style.display = 'block';
+    }
+    function entrarVisitante() {
+      localStorage.setItem('rol', 'visitante');
+      localStorage.setItem('usuario', 'visitante');
+      location.reload();
+    }
+    async function entrar() {
+      let r = await fetch('/login', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ usuario: u.value, password: c.value })
+      });
+      let d = await r.json();
+      if (!d.ok) { mostrarMsg('❌ Mal usuario o contraseña'); return; }
+      if (rolSel == 'admin_general' && d.rol !== 'admin_general') { mostrarMsg('❌ No eres admin'); return; }
+      if (rolSel == 'ventas' && d.rol !== 'ventas') { mostrarMsg('❌ No eres vendedor'); return; }
+      localStorage.setItem('rol', d.rol);
+      localStorage.setItem('usuario', u.value);
+      location.reload();
+    }
+    function calcularEstado(horaProgramada,
+      toleranciaMin) {
+      const ahora = new Date();
+      const [h, m] = horaProgramada.split(':').map(Number);
+      const prog = new Date();
+      prog.setHours(h, m, 0, 0);
+      const diffMin = Math.floor((ahora - prog) / 60000);
+      if (diffMin <= toleranciaMin)
+        return {
+          estado: 'A TIEMPO BIENVENIDO', minutos: diffMin, hora:
+            ahora.toLocaleTimeString('es-MEX', { hour: '2-digit', minute: '2-digit' })
+        };
+      return {
+        estado: `RETARDO ${diffMin} min`, minutos: diffMin, hora: ahora.toLocaleTimeString('es-MX',
+          { hour: '2-digit', minute: '2-digit' })
+      };
+    }
+    function registrarEntrada() {
+      const user = localStorage.getItem('usuario') || 'usuario';
+      let lista = JSON.parse(localStorage.getItem('asistencias') || '[]');
+      // ¿Ya tiene una entrada abierta sin salida?
+      const abierta = lista.find(a => a.user === user && a.entrada && !a.salida);
+      if (abierta) {
+        mostrarMsg('⚠️ Ya tienes una ENTRADA sin SALIDA, no puedes registrar otra');
+        return;
+      }
+      const res = calcularEstado('08:00', 10);
+      const texto = `Entrada: ${res.hora} - ${res.estado}`;
+      document.getElementById('estadoAsistencia').innerText = texto;
+      document.getElementById('estadoAsistencia').style.color = res.estado.includes('RETARDO') ? 'red' : 'green';
+      lista.push({ user: user, rol: localStorage.getItem('rol'), entrada: res, salida: null, fecha: new Date().toLocaleDateString('es-MX') });
+      localStorage.setItem('asistencias', JSON.stringify(lista));
+      mostrarMsg(texto, texto.includes('RETARDO') ? 'error' : 'ok');
+      localStorage.setItem('asistenciaOK_' + user, 'si');
+      document.getElementById('cajaAsistencia').style.display = 'none';
+      document.getElementById('sistema').style.display = 'block';
+      document.getElementById('btnEntrada').style.display = 'none';
+      document.getElementById('btnSalida').style.display = 'block';
+    }
+    function registrarSalida(silencioso) {
+      const user = localStorage.getItem('usuario') || 'usuario';
+      let lista = JSON.parse(localStorage.getItem('asistencias') || '[]');
+      const abierta = lista.find(a => a.user === user && a.entrada && !a.salida);
+      if (!abierta) {
+        if (!silencioso) mostrarMsg('⚠️ No tienes una entrada abierta para registrar salida');
+        return;
+      }
+      const ahora = new Date();
+      const hora = ahora.toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
+      const salidaProg = new Date(); salidaProg.setHours(16, 0, 0, 0);
+      let estado = ahora < salidaProg ? 'SALIDA ANTICIPADA' : 'A TIEMPO';
+      const texto = `salida: ${hora} - ${estado}`;
+      abierta.salida = { hora, estado };
+      localStorage.setItem('asistencias', JSON.stringify(lista));
+      document.getElementById('estadoAsistencia').innerText = texto;
+      document.getElementById('estadoAsistencia').style.color = estado === 'A TIEMPO' ? 'green' : 'orange';
+      if (!silencioso) mostrarMsg(texto, 'ok');
+      localStorage.removeItem('asistenciaOK_' + user);
+      document.getElementById('btnSalida').style.display = 'none';
+      document.getElementById('btnEntrada').style.display = 'block';
+    }
+
+    function prueba() {
+      const rol = localStorage.getItem('rol');
+      const btnSalida = document.getElementById('btnSalirConSalida');
+      // Admin y Visitante NO registran salida, se oculta
+      if (rol === 'admin_general' || rol === 'visitante') {
+        btnSalida.style.display = 'none';
+      } else {
+        btnSalida.style.display = 'block';
+      }
+      document.getElementById('modalSalir').style.display = 'flex';
+    }
+
+    function salirConSalida() {
+      document.getElementById('modalSalir').style.display = 'none';
+      registrarSalida(true);
+      cerrarSesionReal();
+    }
+    function salirSolo() {
+      document.getElementById('modalSalir').style.display = 'none';
+      cerrarSesionReal();
+    }
+    function cancelarSalir() {
+      document.getElementById('modalSalir').style.display = 'none';
+    }
+    function cerrarSesionReal() {
+      localStorage.removeItem('usuario');
+      localStorage.removeItem('rol');
+      sessionStorage.clear();
+      location.reload();
+    }
+    const rol = localStorage.getItem('rol') ||
+      sessionStorage.getItem('rol');
+    const user = localStorage.getItem('usuario') || 'usuario';
+
+    if (!rol) {
+      document.getElementById('loginBox').style.display = 'flex';
+      document.getElementById('cajaAsistencia').style.display = 'none';
+      document.getElementById('btnSalir').style.display = 'none';
+    } else if (rol === 'visitante') {
+      document.getElementById('loginBox').style.display = 'none';
+      document.getElementById('cajaAsistencia').style.display = 'none';
+      document.getElementById('btnSalir').style.display = 'block';
+      //document.querySelectorAll('#navmenu a[href="ventas.html"], #navmenu a[href="historial_ventas.html"], #navmenu a[href="alta.html"], #navmenu a[href="usuarios.html"], #navmenu a[href="asistencias.html"], #navmenu a[href="inventario.html"]').forEach(a => {
+      //let li = a.closest('li');
+      //if (li) li.style.display = 'none';
+      //});
+      //document.querySelectorAll('#navmenu .dropdown').forEach(d => d.style.display = 'none');
+      //document.querySelectorAll('#about,#stats,#call-to-action').forEach(s=> s.style.display ='none');
+    } else if (rol === 'admin_general') {
+      document.getElementById('loginBox').style.display = 'none';
+      document.getElementById('cajaAsistencia').style.display = 'none';
+      document.getElementById('btnSalir').style.display = 'block';
+    } else if (JSON.parse(localStorage.getItem('asistencias') || '[]').find(a => a.user === user && a.entrada && !a.salida)) {
+      document.getElementById('loginBox').style.display = 'none';
+      document.getElementById('cajaAsistencia').style.display = 'none';
+      document.getElementById('btnSalir').style.display = 'block';
+    } else {
+      document.getElementById('loginBox').style.display = 'none';
+      document.getElementById('cajaAsistencia').style.display = 'flex';
+      document.getElementById('btnSalir').style.display = 'block';
+    }
+
+  </script>
+  <script src="auth.js"></script>
+  <script> proteger('index');</script>
+  <div id="sistema" style="display: block;">
+    <header id="header" class="header d-flex align-items-center fixed-top">
+      <div class="container-fluid container-xl position-relative d-flex align-items-center justify-content-between">
+
+        <a href="index.html" class="logo d-flex align-items-center">
+          <!-- Uncomment the line below if you also wish to use an image logo -->
+          <!-- <img src="assets/img/logo.png" alt=""> -->
+        </a>
+
+        <nav id="navmenu" class="navmenu">
+          <ul>
+            <li><a href="#hero" class="active">Inicio</a></li>
+            <li><a href="#portfolio">Catálago</a></li>
+            <li><a href="#cotizacion">Cotizaciones</a></li>
+            <li class="dropdown"><a href="#"><span>Menu de Ventas</span> <i
+                  class="bi bi-chevron-down toggle-dropdown"></i></a>
+              <ul>
+                <li><a href="ventas.html">Ventas</a></li>
+                <li><a href="historial_ventas.html">Historial de Ventas </a></li>
+                <li><a href="alta.html">Alta de refacciones </a></li>
+              </ul>
+            </li>
+            <li class="dropdown"><a href="#"><span>Panel de Administración</span> <i
+                  class="bi bi-chevron-down toggle-dropdown"></i></a>
+              <ul>
+                <li><a href="usuarios.html">Crear Roles y Usuarios</a></li>
+                <li><a href="asistencias.html">Crontrol de Asistencia</a></li>
+              </ul>
+            </li>
+            <li><a href="inventario.html">Inventario</a></li>
+            </li>
+            <li><a href="#contact">Contacto</a></li>
+          </ul>
+          <i class="mobile-nav-toggle d-xl-none bi bi-list"></i>
+        </nav>
+      </div>
+    </header>
+
+    <main class="main">
+
+      <!-- Hero Section -->
+      <section id="hero" class="hero section accent-background">
+
+        <img src="assets/img/Almacén de piezas SCAR en azul.png" alt="" data-aos="fade-in">
+
+        <div class="container text-center" data-aos="fade-up" data-aos-delay="100">
+          <h2>Sistema de Catálogo y Administración de Refacciones</h2>
+          <p>Consulta rápida, inventario preciso y control total en un solo lugar</p>
+          <a href="#about" class="btn-scroll" title="Scroll Down"><i class="bi bi-chevron-down"></i></a>
+        </div>
+
+      </section><!-- /portada Section -->
+
+      <!-- Catalogo Section -->
+      <section id="about" class="about section">
+
+        <div class="container">
+
+          <div class="row gy-5">
+
+            <div class="content col-xl-5 d-flex flex-column" data-aos="fade-up" data-aos-delay="100">
+              <h3>¿ Qué es nuestro sistema?</h3>
+              <p>
+                Es una plataforma integral diseñada para agilizar la búsqueda, cotización y control de refacciones.
+                Olvidate de buscar en libretas o archivos excel.
+                Aqui encontraras la pieza exacta por código, modelo o categoría en segundos.
+              </p>
+              <a href="#portfolio" class="about-btn align-self-center align-self-xl-start"><span>Ver catálogo</span> <i
+                  class="bi bi-chevron-right"></i></a>
+            </div>
+
+            <div class="col-xl-7" data-aos="fade-up" data-aos-delay="200">
+              <div class="row gy-4">
+
+                <div class="col-md-6 icon-box position-relative">
+                  <i class="bi bi-search"></i>
+                  <h4><a href="" class="stretched-link">Búsqueda Inteligente</a></h4>
+                  <p>Encuentra refacciones por número de parte, nombre, marca o equipo compatible.</p>
+                </div><!-- Icon-Box -->
+
+                <div class="col-md-6 icon-box position-relative">
+                  <i class="bi bi-box-seam"></i>
+                  <h4><a href="inventario.html" class="stretched-link">Stock en Tiempo Real</a></h4>
+                  <p>Genera cotizaciones en PDF y envíalas a tus clíentes en un clic</p>
+                </div><!-- Icon-Box -->
+
+                <div class="col-md-6 icon-box position-relative">
+                  <i class="bi bi-gear-wide-connected"></i>
+                  <h4><a href="" class="stretched-link">compatibilidad Total</a></h4>
+                  <p>Administra refacciones originales y genéricas para toda tu maquinaria.</p>
+                </div><!-- Icon-Box -->
+
+              </div>
+            </div>
+
+          </div>
+
+        </div>
+
+      </section><!-- /About Section -->
+
+      <!-- Stats Section -->
+      <section id="stats" class="stats section light-background">
+
+        <div class="container" data-aos="fade-up" data-aos-delay="100">
+
+          <div class="row gy-4">
+
+            <div class="col-lg-3 col-md-6">
+              <div class="stats-item">
+                <i class="bi bi-box-seam"></i>
+                <span data-purecounter-start="0" data-purecounter-end="1250" data-purecounter-duration="1"
+                  class="purecounter"></span>
+                <p><strong>Refacciones</strong> <span>en catálogo</span></p>
+              </div>
+            </div><!-- End Stats Item -->
+
+            <div class="col-lg-3 col-md-6">
+              <div class="stats-item">
+                <i class="bi bi-gear-wide-connected"></i>
+                <span data-purecounter-start="0" data-purecounter-end="45" data-purecounter-duration="1"
+                  class="purecounter"></span>
+                <p><strong>Marcas</strong> <span>compatibles</span></p>
+              </div>
+            </div><!-- End Stats Item -->
+
+            <div class="col-lg-3 col-md-6">
+              <div class="stats-item">
+                <i class="bi bi-headset"></i>
+                <span data-purecounter-start="0" data-purecounter-end="350" data-purecounter-duration="1"
+                  class="purecounter"></span>
+                <p><strong>Clientes </strong> <span>Satisfechos</span></p>
+              </div>
+            </div><!-- End Stats Item -->
+
+            <div class="col-lg-3 col-md-6">
+              <div class="stats-item">
+                <i class="bi bi-people"></i>
+                <span data-purecounter-start="0" data-purecounter-end="15" data-purecounter-duration="1"
+                  class="purecounter"></span>
+                <p><strong>Años</strong> <span>de experiencia</span></p>
+              </div>
+            </div><!-- End Stats Item -->
+
+          </div>
+
+        </div>
+
+      </section><!-- /Stats Section -->
+
+      <!-- Call To Action Section -->
+      <section id="call-to-action" class="call-to-action section accent-background">
+
+        <img src="assets/img/Todo para tu auto, en un solo lugar.png" alt="">
+
+        <div class="container">
+          <div class="row justify-content-center" data-aos="zoom-in" data-aos-delay="100">
+            <div class="col-xl-10">
+              <div class="text-center">
+                <h3>¿No encuentras la refacción que buscas?</h3>
+                <p>Nuestro sistema cuenta con más de 1200 piezas y compatibilidades.
+                  Cotiza con nosotros y te respondemos en menos de 5 minutos.
+                </p>
+                <a class="cta-btn" href="https://wa.me/525658722740?
+              text=Hola,%20busco%20una%20refacción%20para%20mi%20maquinaria" target="_blank"><i
+                    class="bi bi-whatsapp"></i>Solizitar Cotización</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </section><!-- /Call To Action Section -->
+
+      <!-- Catalogo Section -->
+      <section id="portfolio" class="portfolio section">
+
+        <!-- Section Title -->
+        <div class="container section-title" data-aos="fade-up">
+          <h2>Catálogo</h2>
+          <p>Algunas de las refacciones más solicitadas en nuestro sistema</p>
+        </div><!-- End Section Title -->
+
+        <div class="container">
+          <div class="row" id="catalogo-grid"></div>
+
+          <div id="cotizacion"
+            style="background:#ffffff; padding:28px; border-radius:16px; margin-top:30px; box-shadow:0 10px 30px rgba(0,0,0,.08); border:1px solid #e9ecef; max-width:720px; margin-left:auto; margin-right:auto; font-family:Arial, sans-serif;">
+
+            <div
+              style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #0d6efd; padding-bottom:12px; margin-bottom:18px;">
+              <h3 style="margin:0; color:#212529; font-size:22px;">Cotización del cliente</h3>
+              <p id="folio-cotizacion"
+                style="color:#0d6efd; margin:0; font-weight:bold; font-size:14px; background:#e7f1ff; padding:5px 12px; border-radius:20px;">
+              </p>
+            </div>
+
+            <div style="display:flex; gap:12px; flex-wrap:wrap; margin-bottom:16px;">
+              <input id="nombre-cliente" placeholder="Nombre del cliente *"
+                style="flex:1; padding:12px 14px; border:1.5px solid #dee2e6; border-radius:10px; min-width:200px; font-size:15px; outline:none;">
+              <input id="Whatsapp-cliente" placeholder="WhatsApp *"
+                style="flex:1; padding:12px 14px; border:1.5px solid #dee2e6; border-radius:10px; min-width:200px; font-size:15px; outline:none;">
+            </div>
+
+            <div id="lista-cotizacion"
+              style="background:#f8f9fa; border:1px dashed #ced4da; border-radius:10px; padding:16px; min-height:60px; color:#6c757d; font-size:15px;">
+              Aún no agregas nada</div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-top:18px;">
+              <h4 id="total-cotizacion" style="margin:0; color:#212529; font-size:20px;">Total: $0</h4>
+              <button onclick="imprimirCotizacion()"
+                style="padding:12px 26px; background:#0d6efd; color:white; border:none; border-radius:10px; font-size:15px; font-weight:bold; cursor:pointer; box-shadow:0 4px 12px rgba(13,110,253,.3);">Imprimir
+                / Guardar</button>
+              <button onclick="limpiarCotizacion()"
+                style="padding:12px 26px; background:red; color:white; border:none; border-radius:10px; font-size:15px; font-weight:bold; cursor:pointer; box-shadow:0 4px 12px rgba(216, 192, 187, 0.993);">Limpiar</button>
+            </div>
+
+            <p style="font-size:12px; color:#868e96; margin-top:16px; margin-bottom:0; line-height:1.5;">Cotización
+              válida 48 hrs. Precio puede cambiar sin aviso. Se aparta con 50% de anticipo.</p>
+            <p id="datos-cliente-imprimir" style="display:none;"></p>
+          </div>
+          <script>
+            let carrito = [];
+            async function cargarCatalogo() {
+              let productos = [];
+              try {
+                const res = await fetch('/inventario');
+                productos = await res.json();
+              } catch (e) { }
+              if (!productos || productos.length === 0) {
+                const claves = ['inventario', 'productos', 'scar_inventario', 'inventario_scar', 'stock'];
+                for (let clave of claves) {
+                  const guardado = localStorage.getItem(clave);
+                  if (guardado) {
+                    try {
+                      productos = JSON.parse(guardado);
+                      if (productos.length > 0) break;
+                    } catch (e) { }
+                  }
+                }
+              }
+              const imagenes = [
+                'assets/img/Img1.jpeg',
+                'assets/img/Img2.jpeg',
+                'assets/img/Img3.jpeg',
+                'assets/img/Img4.jpeg',
+                'assets/img/Img5.jpeg',
+                'assets/img/Img6.jpeg',
+                'assets/img/Img7.jpeg',
+                'assets/img/Img8.jpeg',
+                'assets/img/Img9.jpeg',
+                'assets/img/Img10.jpeg',
+                'assets/img/Img11.jpeg',
+                'assets/img/Img12.jpeg',
+                'assets/img/Img13.jpeg',
+                'assets/img/Img14.jpeg',
+                'assets/img/Img15.jpeg',
+                'assets/img/Img16.jpeg',
+                'assets/img/Img17.jpeg',
+                'assets/img/Img18.jpeg',
+                'assets/img/Img19.jpeg'
+              ];
+
+              productos = productos.map((p, idx) => ({
+                nombre: p.nombre || p.Nombre || 'Sin nombre',
+                codigo_interno: p.codigo_interno || p.codigo || '',
+                precio_venta: p.precio_venta || p.precio || p.Precio || 0,
+                stock_actual: p.stock_actual ?? p.stock ?? p.Stock ?? p.cantidad ?? 0,
+                imagen: p.imagen || p.img || p.foto || imagenes[idx] || 'assets/img/Img1.jpeg'
+              }));
+
+              const grid = document.getElementById('catalogo-grid');
+              grid.innerHTML = productos.map((p, i) => `
+              <div class="col-12 col-md-6">
+  <div style="border:1px solid #ddd; border-radius:10px; padding:15px; background:white; text-align:center; margin-bottom:20px;">
+    <img src="${p.imagen}" alt="${p.nombre}"
+      style="width:100%; height:380px; object-fit:contain; border-radius:8px; margin-bottom:10px; background:#f8f9fa;"
+      onerror="this.onerror=null; this.src='assets/img/Img1.jpeg'">
+    <h4>${p.nombre}</h4>
+    <p>Codigo: ${p.codigo_interno}</p>
+    <p><b>$${p.precio_venta}</b> - ${p.stock_actual > 0 ? 'En stock: ' + p.stock_actual : 'SIN STOCK'}</p>
+
+    <div style="margin:10px 0;">
+      <label>Cantidad: <b id="cant-label-${i}">1</b></label><br>
+      <input type="range" id="cant-${i}" min="1" max="${p.stock_actual > 0 ? p.stock_actual : 10}" value="1" style="width:20%; height:16px;"
+        oninput="document.getElementById('cant-label-${i}').innerText = this.value">
+    </div>
+
+    <button onclick="agregar(${i})">Agregar a Cotizacion</button>
+    </div>
+  </div>`).join('');
+              window._productos = productos;
+            }
+
+            function agregar(i) {
+              const p = window._productos[i];
+              const cant = Number(document.getElementById('cant-' + i).value) || 1;
+
+              // Si ya está en la lista, solo le suma la cantidad, no lo duplica
+              const existe = carrito.find(c => c.codigo_interno === p.codigo_interno);
+              if (existe) {
+                existe.cantidad += cant;
+              } else {
+                carrito.push({ ...p, cantidad: cant });
+              }
+              renderCarrito();
+            }
+
+            function eliminar(index) {
+              carrito.splice(index, 1);
+              renderCarrito();
+            }
+            function limpiarCotizacion() {
+              if (carrito.length === 0) return;
+              if (!confirm('¿Seguro que quieres limpiar toda la cotización?')) return;
+
+              carrito = [];
+              renderCarrito();
+
+              // También limpia nombre y WhatsApp
+              const nombreEl = document.querySelector('input[placeholder*="Nombre"]');
+              const whatsEl = document.querySelector('input[placeholder*="WhatsApp"]');
+              if (nombreEl) nombreEl.value = '';
+              if (whatsEl) whatsEl.value = '';
+            }
+
+            function renderCarrito() {
+              document.getElementById('lista-cotizacion').innerHTML = carrito.map((c, i) => `
+      <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #eee; padding:5px 0;">
+        <span>${c.nombre} x${c.cantidad} - $${c.precio_venta * c.cantidad}</span>
+        <button onclick="eliminar(${i})" style="background:red; color:white; border:none; padding:3px 8px; border-radius:5px; cursor:pointer;">X</button>
+      </div>`).join('');
+
+              const total = carrito.reduce((s, c) => s + (Number(c.precio_venta) * c.cantidad), 0);
+              document.getElementById('total-cotizacion').innerText = 'Total: $' + total;
+            }
+
+            cargarCatalogo();
+
+            //fecha y folio
+            const hoy = new Date();
+            const folio = 'COT-' + hoy.getDate() + (hoy.getMonth() + 1) + hoy.getFullYear() + '-' + Math.floor(Math.random() * 100);
+            document.getElementById('folio-cotizacion').innerText = 'Folio: ' + folio + ' | Fecha: ' + hoy.toLocaleDateString('es-MX');
+
+            function imprimirCotizacion() {
+              const nombreEl = document.querySelector('input[placeholder*="Nombre"]');
+              const whatsEl = document.querySelector('input[placeholder*="WhatsApp"]');
+              const nombre = nombreEl ? nombreEl.value.trim() : '';
+              const whats = whatsEl ? whatsEl.value.trim() : '';
+              if (!nombre || !whats) {
+                mostrarMsg('⚠️ Ingresa nombre y WhatsApp del cliente');
+                return;
+              }
+              if (!carrito || carrito.length === 0) {
+                mostrarMsg('⚠️ Agrega al menos un producto');
+                return;
+              }
+              const datos = document.getElementById('datos-cliente-imprimir');
+              if (datos) {
+                datos.style.display = 'block';
+                datos.innerHTML = '<b>Cliente:</b> ' + nombre + '<br><b>WhatsApp:</b> ' + whats;
+              }
+              window.print();
+            }
+          </script>
+
+          <!--<script>
+            let carrito = [];
+            async function cargarCatalogo() {
+              let productos = [];
+              try {
+                const res = await fetch('/inventario');
+                productos = await res.json();
+              } catch (e) { }
+              if (!productos || productos.length === 0) {
+                const claves = ['inventario', 'productos', 'scar_inventario', 'inventario_scar', 'stock'];
+                for (let clave of claves) {
+                  const guardado = localStorage.getItem(clave);
+                  if (guardado) {
+                    try {
+                      productos = JSON.parse(guardado);
+                      if (productos.length > 0) break;
+                    }
+                    catch (e) { }
+                  }
+                }
+                if (productos.length === 0) {
+                  for (let
+                    i = 0; i < localStorage.length; i++) {
+                    const k = localStorage.key(i);
+                    try {
+                      const v = JSON.parse(localStorage.getItem(K));
+                      if (Array.isArray(v) && v.length > 0 && (v[0].nombre || v[0].Nombre)) { productos = v; break; }
+                    } catch (e) { }
+                  }
+                }
+              }
+              productos = productos.map(p => ({
+                nombre: p.nombre || p.Nombre || 'Sin nombre',
+                codigo_interno: p.codigo_interno || p.codigo || '',
+                precio_venta: p.precio_venta || p.precio || p.Precio || 0,
+                stock_actual: p.stock_actual ?? p.stock ?? p.Stock ?? p.cantidad ?? 0
+              }));
+
+              const grid = document.getElementById('catalogo-grid');
+              grid.innerHTML += productos.map((p, i) => `
+  <div style="border:1px solid #ddd; border-radius:10px; padding:15px; background:white; text-align:center; margin-bottom:20px;">
+    <h4>${p.nombre}</h4>
+    <p>Codigo: ${p.codigo_interno}</p>
+    <p><b>$${p.precio_venta}</b> - ${p.stock_actual > 0 ? 'En stock: ' + p.stock_actual : 'SIN STOCK'}</p>
+    <button onclick="agregar(${i})">Agregar a Cotizacion</button>
+  </div>`).join('');
+              window._productos = productos;
+            }
+            function agregar(i) {
+              const p = window._productos[i];
+              carrito.push(p);
+              document.getElementById('lista-cotizacion').innerHTML = carrito.map(c => `<div>${c.nombre} - $${c.precio_venta}</div>`).join('');
+              const total = carrito.reduce((s, c) => s + Number(c.precio_venta), 0);
+              document.getElementById('total-cotizacion').innerText = 'Total: $' + total;
+            }
+            cargarCatalogo();
+            //fecha y folio
+            const hoy = new Date();
+            const folio = 'COT-' + hoy.getDate()
+              + (hoy.getMonth() + 1) + hoy.getFullYear() + '-' + Math.floor(Math.random() * 100);
+            document.getElementById('folio-cotizacion').innerText = 'Folio: ' +
+              folio + ' | Fecha: ' + hoy.toLocaleDateString('es-MX');
+            function imprimirCotizacion() {
+              const nombreEl = document.querySelector('input[placeholder*="Nombre"]');
+              const whatsEl = document.querySelector('input[placeholder*="WhatsApp"]');
+              const nombre = nombreEl ? nombreEl.value.trim() : '';
+              const whats = whatsEl ? whatsEl.value.trim() : '';
+              if (!nombre || !whats) {
+                alert('ingresa un nombre y WhatsApp  del cliente porfavor');
+                return;
+              }
+              if (!carrito || carrito.length === 0) {
+                alert('Agrega al menos un producto');
+                return;
+              }
+              const datos = document.getElementById('datos-cliente-imprimir');
+              if (datos) {
+                datos.style.display = 'block';
+                datos.innerHTML = '<b>WhatsApp:</b>' + whats;
+              }
+              window.print();
+            }
+          </script>-->
+      </section><!-- /Portfolio Section -->
+
+      <!-- Contact Section -->
+      <section id="contact" class="contact section">
+
+        <!-- Section Title -->
+        <div class="container section-title" data-aos="fade-up">
+          <h2>Contacto</h2>
+          <p>Estamos para ayudarte. Escribenos o visítanos</p>
+        </div><!-- End Section Title -->
+
+        <div class="container" data-aos="fade-up" data-aos-delay="100">
+
+          <div class="row gy-4">
+
+            <div class="col-lg-5">
+
+              <div class="info-wrap">
+                <div class="info-item d-flex" data-aos="fade-up" data-aos-delay="200">
+                  <i class="bi bi-geo-alt flex-shrink-0"></i>
+                  <div>
+                    <h3>Dirección</h3>
+                    <p>Corregidora 19, Centro, 92600 Huayacocotla, Ver.</p>
+                  </div>
+                </div><!-- End Info Item -->
+
+                <div class="info-item d-flex" data-aos="fade-up" data-aos-delay="300">
+                  <i class="bi bi-telephone flex-shrink-0"></i>
+                  <div>
+                    <h3>Llamanos</h3>
+                    <p>5658722740</p>
+                  </div>
+                </div><!-- End Info Item -->
+
+                <div class="info-item d-flex" data-aos="fade-up" data-aos-delay="400">
+                  <i class="bi bi-envelope flex-shrink-0"></i>
+                  <div>
+                    <h3>Email</h3>
+                    <p>naos76871@gmail.com
+                    </p>
+                  </div>
+                </div><!-- End Info Item -->
+
+                <iframe
+                  src="https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d48389.78314118045!2d-74.006138!3d40.710059!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x89c25a22a3bda30d%3A0xb89d1fe6bc499443!2sDowntown%20Conference%20Center!5e0!3m2!1sen!2sus!4v1676961268712!5m2!1sen!2sus"
+                  frameborder="0" style="border:0; width: 100%; height: 270px;" allowfullscreen="" loading="lazy"
+                  referrerpolicy="no-referrer-when-downgrade"></iframe>
+              </div>
+            </div>
+
+            <div class="col-lg-7">
+              <form action="forms/contact.php" method="post" class="php-email-form" data-aos="fade-up"
+                data-aos-delay="200">
+                <div class="row gy-4">
+
+                  <div class="col-md-6">
+                    <label for="name-field" class="pb-2">Tu Nombre</label>
+                    <input type="text" name="name" id="name-field" class="form-control" required="">
+                  </div>
+
+                  <div class="col-md-6">
+                    <label for="email-field" class="pb-2">Tu Correo</label>
+                    <input type="email" class="form-control" name="email" id="email-field" required="">
+                  </div>
+
+                  <div class="col-md-12">
+                    <label for="subject-field" class="pb-2">Asunto</label>
+                    <input type="text" class="form-control" name="subject" id="subject-field" required="">
+                  </div>
+
+                  <div class="col-md-12">
+                    <label for="message-field" class="pb-2">Mensaje</label>
+                    <textarea class="form-control" name="message" rows="10" id="message-field" required=""></textarea>
+                  </div>
+
+                  <div class="col-md-12 text-center">
+                    <div class="loading">Cargando</div>
+                    <div class="error-message"></div>
+                    <div class="sent-message">Tu mensaje ha sido enviado, !Gracias!</div>
+                    <button type="submit">Enviar Mensaje</button>
+                  </div>
+                </div>
+              </form>
+            </div><!-- End Contact Form -->
+          </div>
+        </div>
+  </div>
+  </div>
+  </div>
+  </footer>
+
+  <!-- Scroll Top -->
+  <a href="#" id="scroll-top" class="scroll-top d-flex align-items-center justify-content-center"><i
+      class="bi bi-arrow-up-short"></i></a>
+
+  <!-- Preloader -->
+  <div id="preloader"></div>
+
+  <!-- Vendor JS Files -->
+  <script src="assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
+  <script src="assets/vendor/php-email-form/validate.js"></script>
+  <script src="assets/vendor/aos/aos.js"></script>
+  <script src="assets/vendor/purecounter/purecounter_vanilla.js"></script>
+  <script src="assets/vendor/glightbox/js/glightbox.min.js"></script>
+  <script src="assets/vendor/imagesloaded/imagesloaded.pkgd.min.js"></script>
+  <script src="assets/vendor/isotope-layout/isotope.pkgd.min.js"></script>
+  <script src="assets/vendor/swiper/swiper-bundle.min.js"></script>
+
+  <!-- Main JS File -->
+  <script src="assets/js/main.js"></script>
+  <script> if (localStorage.getItem('rol') === 'visitante') {
+      document.querySelectorAll('.dropdown').forEach(d => d.style.display = 'none');
+      document.querySelectorAll('a[href="inventario.html"]').forEach(a => a.closest('li').style.display = 'none');
+      document.querySelectorAll('#about, #stats,#call-to-action').forEach(s => s.style.display = 'none');
+    }
+  </script>
+  </div>
+</body>
+
+</html>

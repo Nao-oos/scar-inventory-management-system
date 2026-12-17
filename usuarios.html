@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Usuarios y Roles - SCAR</title>
+    <style>
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #eef3f8, #f4f4f4);
+            margin: 0;
+            padding: 20px;
+            min-height: 100vh
+        }
+
+        h1 {
+            color: #0d3b66;
+            text-align: center;
+            margin: 10px 0 20px;
+            font-size: 30px
+        }
+
+        .nav {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 10px;
+            flex-wrap: wrap
+        }
+
+        .nav a {
+            text-decoration: none;
+            padding: 10px 22px;
+            border-radius: 30px;
+            font-weight: bold;
+            font-size: 15px;
+            transition: .2s
+        }
+
+        .nav .inicio {
+            background: white;
+            color: #0d3b66;
+            border: 2px solid #0d3b66
+        }
+
+        .nav .inicio:hover {
+            background: #0d3b66;
+            color: white;
+            transform: translateY(-2px)
+        }
+
+        .panel {
+            background: white;
+            max-width: 850px;
+            margin: auto;
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 8px 25px rgba(13, 59, 102, .15)
+        }
+
+        .form {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px
+        }
+
+        .form input,
+        .form select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #dde6ee;
+            border-radius: 8px;
+            font-size: 15px;
+            outline: none;
+            background: #fbfdff;
+            transition: .2s
+        }
+
+        .form input:focus,
+        .form select:focus {
+            border-color: #0d3b66;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(13, 59, 102, .12)
+        }
+
+        .form .full {
+            grid-column: 1 / -1
+        }
+
+        .btn-crear {
+            grid-column: 1 / -1;
+            background: linear-gradient(135deg, #28a745, #218838);
+            color: white;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: .2s;
+            box-shadow: 0 5px 15px rgba(40, 167, 69, .3)
+        }
+
+        .btn-crear:hover {
+            transform: translateY(-2px)
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 25px;
+            overflow: hidden;
+            border-radius: 10px
+        }
+
+        th,
+        td {
+            padding: 12px;
+            border: 1px solid #e3ebf2;
+            text-align: left
+        }
+
+        th {
+            background: #0d3b66;
+            color: white
+        }
+
+        tr:nth-child(even) {
+            background: #f7fafd
+        }
+
+        tr:hover {
+            background: #eef3f8
+        }
+
+        table button {
+            background: #dc3545;
+            color: white;
+            padding: 8px 14px;
+            border: none;
+            border-radius: 20px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: .2s
+        }
+
+        table button:hover {
+            background: #b02a37;
+            transform: scale(1.05)
+        }
+
+        @media(max-width:600px) {
+            .form {
+                grid-template-columns: 1fr
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <script src="auth.js"></script>
+    <script>proteger('usuarios');</script>
+
+    <div class="nav"><a href="index.html" class="inicio">← Volver al inicio</a></div>
+    <h1>👥 Usuarios y Roles</h1>
+
+    <div class="panel">
+        <div class="form">
+            <input id="nombre" placeholder="Nombre completo">
+            <input id="usuario" placeholder="Usuario">
+            <input id="password" type="password" placeholder="Contraseña">
+            <select id="rol">
+                <option value="admin_general">Administrador General</option>
+                <option value="ventas">Ventas</option>
+            </select>
+            <button class="btn-crear" onclick="crear()">➕ Crear Usuario</button>
+            <p id="error"
+                style="display:none; color:red; background:#ffe6e6; border:1px solid red; padding:8px; border-radius:5px; margin-top:10px;">
+            </p>
+        </div>
+        <table id="tabla"></table>
+    </div>
+
+    <script>
+        async function crear() {
+            const nombre = document.getElementById('nombre').value.trim();
+            const usuario = document.getElementById('usuario').value.trim();
+            const password = document.getElementById('password').value.trim();
+            const rol = document.getElementById('rol').value;
+            const error = document.getElementById('error');
+
+            // Validación bonita, sin alert
+            if (!nombre || !usuario || !password || !rol) {
+                error.innerText = '⚠️ Llena todos los campos para crear el usuario';
+                error.style.display = 'block';
+                return; // <-- aquí se detiene y NO guarda
+            }
+
+            error.style.display = 'none';
+
+            await fetch('/usuarios', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ nombre, usuario, password, rol })
+            });
+            location.reload();
+        }
+        async function cargar() {
+            const r = await fetch('/usuarios');
+            const lista = await r.json();
+            document.getElementById('tabla').innerHTML = lista.map(u => `
+    <tr><td>${u.nombre}</td><td>${u.usuario}</td><td>${u.rol}</td>
+    <td><button onclick="borrar('${u._id}')">Borrar</button></td></tr>
+  `).join('');
+        }
+        async function borrar(id) {
+            await fetch('/usuarios/' + id, { method: 'DELETE' });
+            location.reload();
+        }
+        document.querySelectorAll('#nombre, #usuario, #password').forEach(el => {
+            el.addEventListener('input', () => {
+                document.getElementById('error').style.display = 'none';
+            });
+        });
+        cargar();
+    </script>
+</body>
+
+</html>

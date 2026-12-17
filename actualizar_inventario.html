@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Actualizar refacción - SCAR</title>
+    <style>
+        * {
+            box-sizing: border-box
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: linear-gradient(135deg, #eef3f8, #f4f4f4);
+            margin: 0;
+            min-height: 100vh
+        }
+
+        .nav {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 10px
+        }
+
+        .nav a {
+            text-decoration: none;
+            padding: 10px 22px;
+            border-radius: 30px;
+            font-weight: bold;
+            font-size: 15px;
+            background: white;
+            color: #0d3b66;
+            border: 2px solid #0d3b66;
+            transition: .2s
+        }
+
+        .nav a:hover {
+            background: #0d3b66;
+            color: white;
+            transform: translateY(-2px)
+        }
+
+        h2 {
+            text-align: center;
+            color: #0d3b66;
+            margin: 15px 0 20px;
+            font-size: 28px
+        }
+
+        form {
+            background: white;
+            padding: 28px;
+            max-width: 520px;
+            margin: auto;
+            border-radius: 16px;
+            box-shadow: 0 8px 25px rgba(13, 59, 102, .15)
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            color: #0d3b66;
+            margin-top: 14px;
+            font-size: 14px
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 12px;
+            margin: 6px 0 4px;
+            border: 2px solid #dde6ee;
+            border-radius: 8px;
+            font-size: 15px;
+            outline: none;
+            transition: .2s;
+            background: #fbfdff
+        }
+
+        input:focus,
+        select:focus {
+            border-color: #0d3b66;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(13, 59, 102, .12)
+        }
+
+        button {
+            background: linear-gradient(135deg, #0d3b66, #1a5a96);
+            color: white;
+            padding: 14px;
+            width: 100%;
+            border: none;
+            border-radius: 10px;
+            font-size: 17px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 22px;
+            transition: .2s;
+            box-shadow: 0 5px 15px rgba(13, 59, 102, .3)
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(13, 59, 102, .4)
+        }
+
+        #msg {
+            text-align: center;
+            font-weight: bold;
+            font-size: 16px;
+            margin-top: 18px;
+            min-height: 22px;
+            padding: 10px;
+            border-radius: 8px;
+            display: none
+        }
+
+        #msg.error {
+            display: block;
+            color: #721c24;
+            background: #f8d7da;
+            border: 1px solid #f5c6cb
+        }
+
+        #msg.ok {
+            display: block;
+            color: #155724;
+            background: #d4edda;
+            border: 1px solid #c3e6cb
+        }
+
+        .fila {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px
+        }
+
+        @media(max-width:500px) {
+            .fila {
+                grid-template-columns: 1fr
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <script src="auth.js"></script>
+    <script>proteger('inventario')</script>
+
+    <div class="nav"><a href="inventario.html">← Volver a Inventario</a></div>
+    <h2>✏️ Actualizar refacción</h2>
+    <form id="formEditar">
+        <label>Nombre *</label>
+        <input id="nombre" required>
+        <label>Código *</label>
+        <input id="codigo" required>
+        <label>Categoría</label>
+        <select id="categoria">
+            <option>Frenos</option>
+            <option>Motor</option>
+            <option>Suspensión</option>
+            <option>Filtros</option>
+        </select>
+        <label>Precio *</label>
+        <input id="precio" type="number" required>
+        <div class="fila">
+            <div><label>Stock actual</label><input id="stock" type="number"></div>
+            <div><label>Stock mínimo</label><input id="minimo" type="number"></div>
+        </div>
+        <label>Proveedor</label>
+        <input id="proveedor">
+        <label>Ubicación</label>
+        <input id="ubicacion">
+        <button type="submit">💾 Guardar cambios</button>
+    </form>
+    <p id="msg"></p>
+
+    <script>
+        const params = new URLSearchParams(location.search);
+        const id = params.get('id');
+        const msg = document.getElementById('msg');
+
+        function mostrarMsg(texto, tipo) {
+            msg.textContent = texto;
+            msg.className = tipo;
+        }
+
+        // Cargar datos para editar
+        async function cargarDatos() {
+            try {
+                const res = await fetch('/inventario');
+                const lista = await res.json();
+                const p = lista.find(x => x._id === id);
+                if (!p) { mostrarMsg('❌ No se encontró la refacción', 'error'); return; }
+
+                document.getElementById('nombre').value = p.nombre || '';
+                document.getElementById('codigo').value = p.codigo_interno || '';
+                document.getElementById('categoria').value = p.categoria || 'Frenos';
+                document.getElementById('precio').value = p.precio_venta || '';
+                document.getElementById('stock').value = p.stock_actual ?? 0;
+                document.getElementById('minimo').value = p.stock_minimo ?? 2;
+                document.getElementById('proveedor').value = p.proveedor || '';
+                document.getElementById('ubicacion').value = p.ubicacion_almacen || '';
+            } catch (e) {
+                mostrarMsg('❌ Error al cargar los datos', 'error');
+            }
+        }
+        cargarDatos();
+
+        document.getElementById('formEditar').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const datos = {
+                nombre: document.getElementById('nombre').value.trim(),
+                codigo_interno: document.getElementById('codigo').value.trim(),
+                categoria: document.getElementById('categoria').value,
+                precio_venta: Number(document.getElementById('precio').value),
+                stock_actual: Number(document.getElementById('stock').value),
+                stock_minimo: Number(document.getElementById('minimo').value),
+                proveedor: document.getElementById('proveedor').value.trim(),
+                ubicacion_almacen: document.getElementById('ubicacion').value.trim()
+            };
+
+            // Validación bonita, sin alert
+            if (!datos.nombre || !datos.codigo_interno || !datos.precio_venta) {
+                mostrarMsg('⚠️ Llena Nombre, Código y Precio para guardar', 'error');
+                return;
+            }
+
+            const res = await fetch('/inventario/' + id, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(datos)
+            });
+
+            if (res.ok) {
+                mostrarMsg('✅ ¡Actualizada! Te regreso a Inventario...', 'ok');
+                setTimeout(() => location.href = 'inventario.html', 1200);
+            } else {
+                mostrarMsg('❌ Error al actualizar', 'error');
+            }
+        });
+    </script>
+</body>
+
+</html>
