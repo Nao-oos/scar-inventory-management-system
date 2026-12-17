@@ -60,7 +60,7 @@ The system was developed to support business operations through an organized dig
 git clone https://github.com/Nao-oos/scar-inventory-management-system
 npm install
 npm start
-
+```
 ## Project Structure
 
 - `server.js` - Backend and API
